@@ -79,8 +79,8 @@ function clipPage(dom,y,yd,st){const R=yd.rows,nu=R.filter(r=>r.kd==='unit').len
 <table class="main"><tr><th style="width:7%">نوع الحصة</th><th style="width:10%">مركبات الكفاءة</th><th style="width:19%">التعلمات</th><th style="width:10%">محتوى التعلم</th><th style="width:33%">محتوى الإنجاز</th><th class="gold" style="width:12%">المعارف المجندة</th><th style="width:9%">التوجيهات</th></tr>${body}</table>
 <table class="sign"><tr><td>الأستاذ(ة)</td><td>المدير(ة)</td><td>المفتش</td></tr><tr><td class="dots"></td><td class="dots"></td><td class="dots"></td></tr></table></div>`}
 const FIT=`<script>function fit(H,a0,b0){document.querySelectorAll('.page,.pg').forEach(p=>{let a=a0,b=b0;p.style.pageBreakAfter='auto';for(let i=0;i<14;i++){const m=(a+b)/2;p.style.setProperty('--fs',m+'pt');if(p.getBoundingClientRect().height<=H)a=m;else b=m}p.style.setProperty('--fs',a+'pt');p.style.pageBreakAfter='always'})}<\/script>`;
-function buildDoc(kind,dom,years,st){window.THEME=dom.color;let pages='';
- years.forEach(y=>{const yd=dom.years[y];if(!yd)return;if(kind==='clips')pages+=clipPage(dom,y,yd,st);else yd.rows.forEach((r,i)=>{pages+=memoPage(dom,y,yd,r,i,st)})});
+function buildDoc(kind,dom,years,st,only){window.THEME=dom.color;let pages='';
+ years.forEach(y=>{const yd=dom.years[y];if(!yd)return;if(kind==='clips')pages+=clipPage(dom,y,yd,st);else yd.rows.forEach((r,i)=>{if(only!=null&&only!==i)return;pages+=memoPage(dom,y,yd,r,i,st)})});
  const land=kind==='clips';
  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet"><style>${css(dom.color,land)}</style></head><body>${pages}${FIT}<script>window.addEventListener('load',()=>{(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>fit(${land?740:1066},${land?4:5},${land?14:12}))})<\/script></body></html>`}
 window.GEN={buildDoc,violations,autofix,tally,peq,LV,DEFD};

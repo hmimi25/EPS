@@ -71,20 +71,50 @@ function genYear(y,d){const p=d.years[y];if(!p||!p.res||!p.res.trim())return 0;c
 function fillRows(){const y=yd();$('rows').innerHTML=y.rows.length?y.rows.map((r,i)=>`<div class="rowbox"><b>${esc(r.lab)}</b><label>التعلم</label><input data-i="${i}" data-f="lr" value="${esc(r.lr)}"><label>محتوى التعلم</label><input data-i="${i}" data-f="ct" value="${esc(r.ct)}">`+
  (r.course?`<label>نص المسلك</label><textarea data-i="${i}" data-f="story">${esc(r.story)}</textarea>`:'')+r.ws.map((w,j)=>`<div class="ws"><label>ورشة ${j+1} — الاسم</label><input data-i="${i}" data-j="${j}" data-f="t" value="${esc(w.t)}"><label>المهمة</label><input data-i="${i}" data-j="${j}" data-f="task" value="${esc(w.task)}"><label>الشرط</label><input data-i="${i}" data-j="${j}" data-f="cond" value="${esc(w.cond)}"></div>`).join('')+'</div>').join(''):'<p style="color:var(--mu)">لا توجد حصص بعد.</p>';
  $('rows').querySelectorAll('[data-f]').forEach(el=>el.oninput=()=>{const r=yd().rows[+el.dataset.i];if(el.dataset.j!==undefined)r.ws[+el.dataset.j][el.dataset.f]=el.value;else r[el.dataset.f]=el.value;save()})}
-/* ---------- الطباعة ---------- */
-function fillOut(){const sel=$('oDom'),cur=sel.value||S.cur;sel.innerHTML=Object.keys(S.domains).map(k=>`<option value="${k}">${esc(S.domains[k].name)}</option>`).join('');sel.value=S.domains[cur]?cur:S.cur;
- const d=S.domains[sel.value],ys=[1,2,3,4,5].filter(y=>d.years[y]&&d.years[y].rows.length),yo=$('oYear'),pv=yo.value;
- yo.innerHTML=(ys.length?'<option value="all">كل السنوات الجاهزة</option>':'')+ys.map(y=>`<option value="${y}">السنة ${GEN.LV[y]}</option>`).join('')||'<option value="">— لا توجد حصص جاهزة —</option>';if(pv&&[...yo.options].some(o=>o.value===pv))yo.value=pv}
-function docFor(){const d=S.domains[$('oDom').value],v=$('oYear').value;if(!v)return null;const ys=v==='all'?[1,2,3,4,5].filter(y=>d.years[y]&&d.years[y].rows.length):[+v];return GEN.buildDoc($('kind').value,d,ys,{teacher:S.teacher,school:S.school})}
-function viol(d){const out=[];Object.entries(d.years).forEach(([y,v])=>(v.rows||[]).forEach(r=>{const w=JSON.parse(JSON.stringify(r.ws));GEN.autofix(w);const x=GEN.violations(w);if(x.length)out.push(`السنة ${y} — ${r.lab}: ${x.join('، ')}`)}));msg('viol',out.length?'⚠ العتاد لا يكفي لحصص: '+out.slice(0,4).join(' | ')+(out.length>4?` … (+${out.length-4})`:'')+' — زد الكمية في الخطوة 2 أو عدّل ورشاتها.':'', 'err')}
-function html(){const h=docFor();if(!h){toast('لا توجد حصص جاهزة: ولّد الحصص في الخطوة 3');return null}viol(S.domains[$('oDom').value]);return h}
+/* ---------- عرض الوحدات والطباعة ---------- */
+let OD=null,OY=null,V={kind:'memo',only:null};
+const BD={unit:'وحدة تعليمية',i:'إدماج',g:'إدماج كلي',f:'تقويم تحصيلي',mom:'وضعية أم',diag:'تقويم تشخيصي'};
+function readyYears(d){return [1,2,3,4,5].filter(y=>d.years[y]&&d.years[y].rows&&d.years[y].rows.length)}
+function fillOut(){if(!S.domains[OD])OD=S.cur;const d=S.domains[OD];
+ $('oDomChips').innerHTML=Object.keys(S.domains).map(k=>`<button data-id="${k}" class="${k===OD?'on':''}" style="${k===OD?`background:${S.domains[k].color};border-color:${S.domains[k].color}`:`border-color:${S.domains[k].color}`}">${esc(S.domains[k].name)}</button>`).join('');
+ $('oDomChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{OD=b.dataset.id;OY=null;fillOut()});
+ document.documentElement.style.setProperty('--c',d.color);
+ const ys=readyYears(d);if(!ys.includes(OY))OY=ys[0]||null;
+ $('oYearChips').innerHTML=ys.length?ys.map(y=>`<button data-y="${y}" class="${y===OY?'on':''}">السنة ${GEN.LV[y]} (${d.years[y].rows.length})</button>`).join(''):'';
+ $('oYearChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{OY=+b.dataset.y;fillOut()});
+ if(!OY){$('pack').innerHTML='<div class="msg">لا توجد حصص جاهزة لهذا الميدان بعد. انتقل إلى الخطوة 3 واضغط «توليد».</div>';$('ucards').innerHTML='';msg('viol','');return}
+ const yd=d.years[OY],n=yd.rows.length;
+ $('pack').innerHTML=`<div class="pack"><div class="pi">${esc(d.name)} — السنة ${GEN.LV[OY]} ابتدائي · ${n} حصة</div><button class="b" data-k="memo">📄 مذكرات السنة<small>${n} مذكرة</small></button><button class="b s" data-k="clips">🗺 مقطع الوحدة التعلمية<small>صفحة المخطط</small></button><button class="b s" data-k="both">🖨 طباعة الاثنين معًا<small>مذكرات ثم مقطع</small></button></div>`;
+ $('pack').querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.k==='both'?printBoth():openViewer(b.dataset.k,null));
+ $('ucards').innerHTML=yd.rows.map((r,i)=>`<div class="uc ${r.kd||'unit'}" data-i="${i}" style="animation-delay:${Math.min(i,12)*30}ms"><div class="tp"><div class="n">${i+1}</div><div class="lb">${esc(r.lab)}</div><span class="bd">${BD[r.kd]||'حصة'}</span></div><div class="lr">${esc(r.lr)}</div><div class="ct">${esc(r.ct)}</div><div class="wp">${(r.ws||[]).map(w=>`<span>${esc(String(w.t).split(' — ')[0])}</span>`).join('')}</div></div>`).join('');
+ $('ucards').querySelectorAll('.uc').forEach(c=>c.onclick=()=>openViewer('memo',+c.dataset.i));viol(d)}
+function viol(d){const out=[];Object.entries(d.years).forEach(([y,v])=>(v.rows||[]).forEach(r=>{const w=JSON.parse(JSON.stringify(r.ws));GEN.autofix(w);const x=GEN.violations(w);if(x.length)out.push(`السنة ${y} — ${r.lab}: ${x.join('، ')}`)}));msg('viol',out.length?'⚠ العتاد لا يكفي لحصص: '+out.slice(0,3).join(' | ')+(out.length>3?` … (+${out.length-3})`:'')+' — زد الكمية في الخطوة 2 أو عدّل ورشاتها.':'','err')}
+function docOf(kind,only){const d=S.domains[OD];return GEN.buildDoc(kind,d,[OY],{teacher:S.teacher,school:S.school},only)}
+function openViewer(kind,only){V.kind=kind;V.only=only;const d=S.domains[OD];$('vt').textContent=d.name+' — السنة '+GEN.LV[OY]+(only!=null?' — '+d.years[OY].rows[only].lab:'');
+ $('viewer').classList.add('on');document.body.style.overflow='hidden';showV()}
+function zoomV(){try{const d=$('vf').contentDocument,vw=$('vf').clientWidth,w=d.documentElement.scrollWidth;if(w>vw+4)d.body.style.zoom=(vw/w).toFixed(3)}catch(e){}}
+function showV(){$('vf').onload=()=>setTimeout(zoomV,1300);document.querySelectorAll('#viewer .seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===V.kind));$('vf').srcdoc=docOf(V.kind,V.kind==='clips'?null:V.only)}
+function closeV(){$('viewer').classList.remove('on');document.body.style.overflow='';$('vf').srcdoc=''}
+function printV(){const f=$('vf');try{const z=f.contentDocument.body.style.zoom;f.contentDocument.body.style.zoom='';f.contentWindow.focus();f.contentWindow.print();f.contentDocument.body.style.zoom=z}catch(e){toast('افتحه في نافذة جديدة ثم اطبع')}}
+function printBoth(){openViewer('memo',null);const f=$('vf');f.onload=()=>{setTimeout(()=>{printV();setTimeout(()=>{V.kind='clips';showV();f.onload=()=>{setTimeout(printV,1300)}},600)},1300)}}
+function wireViewer(){$('vClose').onclick=closeV;$('vPrint').onclick=printV;$('vOpen').onclick=()=>{const u=URL.createObjectURL(new Blob([docOf(V.kind,V.kind==='clips'?null:V.only)],{type:'text/html'}));if(!window.open(u,'_blank'))toast('المتصفح منع النافذة الجديدة')};
+ document.querySelectorAll('#viewer .seg button').forEach(b=>b.onclick=()=>{V.kind=b.dataset.k;showV()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeV()})}
+/* ---------- التثبيت ---------- */
+let DP=null;
+function wireInstall(){const b=$('inst');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;b.hidden=false});
+ window.addEventListener('appinstalled',()=>{b.hidden=true;toast('تم تثبيت التطبيق ✔')});
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+ b.onclick=async()=>{if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);msg_inst(ios?'في آيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».':'من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». يعمل التثبيت عند فتح الرابط (https) لا الملف المحلي.')}
+ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function msg_inst(t){toast(t);const e=$('toast');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),7000)}
 /* ---------- طلب Claude (متقدم) ---------- */
 function mkPrompt(){readPlan();const d=dom(),y=yd(),L=window.LIB,cfg=Y<=3?d.cfg.low:d.cfg.high,n=cfg.n;
  const eq=L.ORDER.map(c=>`${L.NAMES[c]} (${c}) ${S.equip[c]}`).join('، ');
  return `أنت أستاذ تربية بدنية بالمدرسة الابتدائية الجزائرية. اكتب حصص الميدان «${d.name}» للسنة ${GEN.LV[Y]} ابتدائي (الحصة ${Y===4?90:60} د).\nالكفاءة الشاملة: ${y.glob}\nالكفاءة الختامية: ${y.fin}\nمركبات الكفاءة: ${y.comps.join(' / ')}\nالمعارف المجندة: ${y.kn.map(k=>k.join(': ')).join(' | ')}\nالموارد المعرفية (* تعلم، - محتوى):\n${y.res}\n\nالقواعد: 4 ورشات ثابتة في كل حصة، كل ورشة سباق بين فريقين (أ) و(ب) على مسارين متوازيين بمهمة وحافز، ولا يشترط لمس اليد. عند المشي يُفرض شرط (قمع على الرأس، كرة موازنة). ألعاب ممتعة ومنوعة غير مكررة؛ ممنوع الوثب على الحلقات أو فيها ("الحلقات للرمي فقط") وممنوع «الجري ثم الوثب». العتاد المتاح فقط وبحد أقصى للوحدة: ${eq}. المكان: ${S.court}.\nالهيكل: ${BANK.seqFrom(cfg).join(' ← ')} (U = وحدات تعليمية، i = إدماج، g = إدماج كلي، f = تقويم تحصيلي، mom = الوضعية الأم، diag = تشخيصي) بمجموع ${BANK.total(cfg)} حصة، منها ${n} وحدة تعليمية.\nأجبني بـ JSON فقط: {"rows":[{"lab":"وحدة تعليمية (1 أ)","kd":"unit|i|g|diag|mom|f","lr":"التعلم","ct":"محتوى التعلم","course":true,"story":"نص المسلك","ws":[{"t":"اسم","k":"line|pairs|slalom|gates|mats|zones|circle|throw","eq":"cl2 bs2","task":"المهمة","cond":"الشرط","p":{"kind":"نفس k","d":6,"end":"cone|conesm|chair|bin|hoop|ball|mat","mode":"نص","n":4}}]}]}`}
 /* ---------- ربط الأزرار ---------- */
 function wire(){
- initDark();document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(TAB==='dom')readPlan();go(b.dataset.t)});
+ initDark();wireViewer();wireInstall();document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{if(TAB==='dom')readPlan();go(b.dataset.t)});
  const drop=$('drop'),pdf=$('pdf');drop.onclick=()=>pdf.click();pdf.onchange=()=>{if(pdf.files[0])importPdf(pdf.files[0]);pdf.value=''};
  ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
  drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)importPdf(f)});
@@ -98,13 +128,10 @@ function wire(){
  $('addDom').onclick=()=>{const n=$('newDom').value.trim();if(!n)return toast('اكتب اسم الميدان أولًا');readPlan();const id='d'+Date.now(),i=Object.keys(S.domains).length;S.domains[id]={id,name:n,color:COLS[i%COLS.length],cfg:defCfg(false),years:{}};S.cur=id;$('newDom').value='';save();fillDom();fillYear();toast('أُضيف الميدان «'+n+'»')};
  $('delDom').onclick=function(){if(Object.keys(S.domains).length<2)return toast('لا يمكن حذف آخر ميدان');arm(this,'اضغط مرة أخرى للتأكيد',()=>{delete S.domains[S.cur];S.cur=Object.keys(S.domains)[0];save();fillDom();fillYear();toast('حُذف الميدان')})};
  ['pGlob','pFin','pC0','pC1','pC2','pK0','pK1','pK2','pK3','pRes'].forEach(i=>$(i).onchange=readPlan);
- const run=()=>{readPlan();const n=genYear(Y,dom());if(!n)return msg('genMsg','أدخل «الموارد المعرفية» أولًا (أو ارفع المخطط السنوي).','err');save();fillYear();msg('genMsg','تم توليد '+n+' حصة. انتقل إلى «المعاينة والطباعة».','ok')};
+ const run=()=>{readPlan();const n=genYear(Y,dom());if(!n)return msg('genMsg','أدخل «الموارد المعرفية» أولًا (أو ارفع المخطط السنوي).','err');save();fillYear();msg('genMsg','تم توليد '+n+' حصة.','ok');OD=S.cur;OY=Y;toast('تم توليد '+n+' حصة مع مذكراتها ومقطعها');go('out')};
+ $('toOut').onclick=()=>{OD=S.cur;OY=Y;go('out')};
  $('gen').onclick=function(){if(yd().rows.length)arm(this,'سيُستبدل ما لديك — اضغط للتأكيد',run);else run()};
- $('genAll').onclick=()=>{readPlan();let c=0,s=0;[1,2,3,4,5].forEach(y=>{const p=dom().years[y];if(p&&!p.rows.length&&p.res&&p.res.trim()){s+=genYear(y,dom());c++}});save();fillYear();msg('genMsg',c?`ولّدتُ ${c} سنوات (${s} حصة).`:'لا توجد سنوات فارغة جاهزة للتوليد.',c?'ok':'err')};
- $('oDom').onchange=fillOut;
- $('prev').onclick=()=>{const h=html();if(h)$('frame').srcdoc=h};
- $('print').onclick=()=>{const h=html();if(!h)return;const f=$('frame');f.srcdoc=h;f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('افتحه في نافذة جديدة ثم اطبع')}},900);f.onload=null}};
- $('openW').onclick=()=>{const h=html();if(!h)return;const u=URL.createObjectURL(new Blob([h],{type:'text/html'}));const w=window.open(u,'_blank');if(!w)toast('المتصفح منع النافذة الجديدة')};
+ $('genAll').onclick=()=>{readPlan();let c=0,s=0;[1,2,3,4,5].forEach(y=>{const p=dom().years[y];if(p&&!p.rows.length&&p.res&&p.res.trim()){s+=genYear(y,dom());c++}});save();fillYear();if(c){OD=S.cur;OY=null}msg('genMsg',c?`ولّدتُ ${c} سنوات (${s} حصة).`:'لا توجد سنوات فارغة جاهزة للتوليد.',c?'ok':'err')};
  $('exp').onclick=()=>{readPlan();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='eps-data.json';document.body.appendChild(a);a.click();a.remove()};
  $('impBtn').onclick=()=>$('impFile').click();$('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.domains)throw 0;S=o;load2();toast('تم الاستيراد')}catch(x){toast('ملف غير صالح')}};r.readAsText(f)};
  $('mkPrompt').onclick=()=>{const p=mkPrompt();$('prm').value=p;$('prm').select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(p)}catch(e){}toast(ok?'تم نسخ الطلب — الصقه في Claude':'حدّد النص في الخانة وانسخه')};
