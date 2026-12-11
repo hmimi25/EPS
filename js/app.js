@@ -45,7 +45,7 @@ async function importPdf(file){
     const d=S.domains[id];const old=d.years[y]||NEWYEAR();
     d.years[y]=Object.assign(old,{glob:p.glob,fin:pd.fin,comps:pd.comps,kn:pd.kn,res:pd.res})})});
   save();msg('impMsg',`✔ تم استخراج ${ys.length} سنوات${nd?` وإنشاء ${nd} ميدان جديد`:''}. راجع النتيجة ثم انتقل إلى الخطوة التالية.`,'ok');$('impSum').innerHTML=sum.join('');
-  fillDom();fillYear();fillOut();toast('تم استيراد المخطط السنوي')
+  fillDom();fillYear();fillOut();$('nextEq').hidden=false;toast('تم استيراد المخطط السنوي')
  }catch(e){console.error(e);msg('impMsg','تعذّر الاستيراد: '+(e&&e.message||e)+(location.protocol==='file:'?' — افتح التطبيق من رابطه على GitHub Pages لا من الملف المحلي.':''),'err')}}
 /* ---------- العتاد ---------- */
 function fillEquip(){const L=window.LIB;$('eq').innerHTML=L.ORDER.map(c=>`<div><span>${L.NAMES[c]}</span><button data-c="${c}" data-d="-1">−</button><input type="number" min="0" max="99" data-c="${c}" value="${S.equip[c]}"><button data-c="${c}" data-d="1">+</button></div>`).join('');
@@ -118,6 +118,7 @@ function wire(){
  const drop=$('drop'),pdf=$('pdf');drop.onclick=()=>pdf.click();pdf.onchange=()=>{if(pdf.files[0])importPdf(pdf.files[0]);pdf.value=''};
  ['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
  drop.addEventListener('drop',ev=>{const f=ev.dataTransfer.files[0];if(f)importPdf(f)});
+ $('nextEq').onclick=()=>go('equip');
  $('teacher').value=S.teacher;$('school').value=S.school;$('teacher').oninput=e=>{S.teacher=e.target.value;save()};$('school').oninput=e=>{S.school=e.target.value;save()};
  $('court').oninput=e=>{S.court=e.target.value;save()};
  $('eqReset').onclick=()=>{S.equip=Object.assign({},DEFCAPS);applyEquip();save();fillEquip();toast('أُعيدت الكميات الأصلية')};

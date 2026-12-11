@@ -1,64 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e79">
 <title>مولّد مذكرات التربية البدنية</title>
-<style>
-:root{--c:#1f4e79;--bg:#f2f5f9;--card:#fff;--b:#d9e0ea;--tx:#17202c;--mu:#5b6778;--in:#fff;--soft:#e9eef5;--ok:#1b7f45;--bad:#b3261e}
-:root[data-theme=dark]{--bg:#0f141b;--card:#18202a;--b:#2b3644;--tx:#e8edf3;--mu:#97a4b5;--in:#111821;--soft:#222d3a;--ok:#4cc27f;--bad:#ff6b61}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,'Noto Naskh Arabic','Noto Sans Arabic',system-ui,sans-serif;font-size:17px;line-height:1.6}
-header{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
-header img{width:52px;height:52px;border-radius:13px;box-shadow:0 2px 8px #0005}header div{flex:1;min-width:0}
-header h1{margin:0;font-size:21px;line-height:1.3}header p{margin:0;font-size:14px;opacity:.85}
-.hb{background:#ffffff26;border:0;color:#fff;height:44px;min-width:44px;border-radius:22px;font:inherit;font-size:15px;cursor:pointer;padding:0 14px;transition:.2s}.hb:hover{background:#ffffff40}#dark{font-size:22px;padding:0;width:44px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 12px;border-bottom:1px solid var(--b)}
-nav button{min-width:0;background:var(--card);color:var(--tx);border:1px solid var(--b);border-radius:12px;padding:9px 6px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
-nav button b{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--soft);font-size:13px;margin-left:5px}
-nav button.on{background:var(--c);color:#fff;border-color:var(--c)}nav button.on b{background:#fff3;color:#fff}
-main{max-width:980px;margin:auto;padding:14px 12px 60px}
-.tab{display:none}.tab.on{display:block}
-section,.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:15px;margin-bottom:14px}
-h2{margin:0 0 4px;font-size:20px;color:var(--c)}h2+p{margin:0 0 12px;color:var(--mu);font-size:15px}
-h3{margin:0 0 8px;font-size:17px}
-label{display:block;font-size:14px;margin:8px 0 3px;color:var(--mu)}
-input,textarea,select{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--b);border-radius:10px;background:var(--in);color:var(--tx)}
-textarea{min-height:84px;resize:vertical}input[type=checkbox]{width:20px;height:20px;accent-color:var(--c)}input[type=color]{padding:2px;height:42px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
-button.b{font:inherit;font-size:16px;border:0;border-radius:11px;padding:10px 16px;background:var(--c);color:#fff;cursor:pointer}
-button.b.s{background:var(--soft);color:var(--tx)}button.b.d{background:var(--bad)}button.b:active{transform:scale(.98)}button.b.big{padding:13px 22px;font-size:18px}
-.drop{border:2px dashed var(--c);border-radius:16px;padding:26px 14px;text-align:center;background:color-mix(in srgb,var(--c) 7%,var(--card));cursor:pointer}
-.drop.over{background:color-mix(in srgb,var(--c) 18%,var(--card))}.drop .ic{font-size:40px}.drop strong{display:block;font-size:19px;color:var(--c)}
-.msg{margin:10px 0;padding:9px 12px;border-radius:10px;background:var(--soft);font-size:15px}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{border:1px solid var(--b);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
-.chips button.on{background:var(--c);border-color:var(--c);color:#fff}
-.eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.eq div{border:1px solid var(--b);border-radius:12px;padding:10px;background:var(--in);display:flex;align-items:center;gap:8px}.eq span{flex:1;font-size:15px}
-.eq button{width:36px;height:36px;border-radius:10px;border:0;background:var(--soft);color:var(--tx);font-size:20px;cursor:pointer}.eq input{width:58px;text-align:center;padding:6px}
-.cfg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.cfg label.ck{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:16px;margin:4px 0}
-.tot{margin-top:8px;font-weight:bold;color:var(--c)}
-details{margin:8px 0}summary{cursor:pointer;color:var(--c);font-weight:bold;padding:6px 0}
-.ws{border:1px solid var(--b);border-radius:10px;padding:8px;margin:6px 0;background:var(--in)}.rowbox{border:1px solid var(--b);border-radius:12px;padding:10px;margin:8px 0}
-iframe{width:100%;height:70vh;min-height:480px;border:1px solid var(--b);border-radius:12px;background:#fff}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:92vw}#toast.on{opacity:1}
-.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.sum div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:15px}
-
-@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.tab.on{animation:up .28s ease}button.b,.chips button,nav button,.uc{transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
-button.b:hover,.uc:hover{box-shadow:0 4px 14px #0002}button.b:disabled{opacity:.6;cursor:wait}
-.pack{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;align-items:stretch}.pack>div.pi{flex:1 1 100%;font-weight:bold;color:var(--c);font-size:18px}
-.pack button{flex:1;min-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 10px}.pack button small{opacity:.85;font-size:13px}
-.ucards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:6px}
-.uc{background:var(--in);border:1px solid var(--b);border-top:5px solid var(--c);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;animation:up .3s ease both}
-.uc:hover{transform:translateY(-2px)}.uc .tp{display:flex;align-items:center;gap:8px}.uc .n{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:bold;flex:none}
-.uc .lb{font-weight:bold;font-size:16px;flex:1}.uc .bd{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mu)}
-.uc .lr{font-size:15px}.uc .ct{font-size:13.5px;color:var(--mu)}.uc .wp{display:flex;gap:5px;flex-wrap:wrap}.uc .wp span{font-size:12.5px;background:var(--soft);border-radius:8px;padding:2px 8px}
-.uc.i{border-top-color:#c77d00}.uc.f,.uc.g{border-top-color:#9b2c2c}.uc.mom,.uc.diag{border-top-color:#2f855a}
-#viewer{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}#viewer.on{display:flex;animation:up .25s ease}
-#viewer .vb{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--b);flex-wrap:wrap}#viewer .vb h4{margin:0;flex:1;font-size:16px;min-width:120px}
-#viewer iframe{flex:1;width:100%;border:0;border-radius:0;height:auto;min-height:0}.seg{display:flex;border:1px solid var(--b);border-radius:11px;overflow:hidden}.seg button{border:0;background:var(--in);color:var(--tx);padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}.seg button.on{background:var(--c);color:#fff}
-@media(max-width:560px){nav button{font-size:13px;padding:8px 2px;white-space:normal;line-height:1.25}nav button b{display:block;margin:0 auto 2px}.cfg{grid-template-columns:1fr}}
-</style></head><body>
-<header><img src="icon-192.png" alt=""><div><h1>مولّد مذكرات ومقاطع التربية البدنية</h1><p>ارفع المخطط السنوي ← حدّد العتاد والحصص ← اطبع</p></div><button id="inst" class="hb" title="تثبيت التطبيق">⬇ تثبيت</button><button id="dark" class="hb" title="النمط الليلي" aria-label="النمط الليلي">🌙</button></header>
+<link rel="stylesheet" href="css/app.css"></head><body>
+<header><img src="assets/icons/icon-192.png" alt=""><div><h1>مولّد مذكرات ومقاطع التربية البدنية</h1><p>ارفع المخطط السنوي ← حدّد العتاد والحصص ← اطبع</p></div><button id="inst" class="hb" title="تثبيت التطبيق">⬇ تثبيت</button><button id="dark" class="hb" title="النمط الليلي" aria-label="النمط الليلي">🌙</button></header>
 <nav id="nav"><button data-t="plan"><b>1</b>المخطط السنوي</button><button data-t="equip"><b>2</b>العتاد</button><button data-t="dom"><b>3</b>الميادين والحصص</button><button data-t="out"><b>4</b>المعاينة والطباعة</button></nav>
 <main>
 
@@ -66,7 +11,7 @@ button.b:hover,.uc:hover{box-shadow:0 4px 14px #0002}button.b:disabled{opacity:.
  <section><h2>المخطط السنوي</h2><p>ارفع ملف PDF للمخطط السنوي (السنوات الخمس) وسيستخرج التطبيق كل الميادين بكفاءاتها ومركباتها وموارده المعرفية والعرضية تلقائيًا.</p>
   <div class="drop" id="drop"><div class="ic">📄</div><strong>اضغط هنا لاختيار ملف PDF أو اسحبه إلى هذه الخانة</strong><span style="color:var(--mu)">المعالجة تتم في جهازك ولا يُرسل الملف لأي جهة</span></div>
   <input type="file" id="pdf" accept="application/pdf,.pdf" hidden>
-  <div class="msg" id="impMsg" hidden></div><div class="sum" id="impSum"></div>
+  <div class="msg" id="impMsg" hidden></div><div class="sum" id="impSum"></div><div style="margin-top:12px"><button class="b" id="nextEq" hidden>التالي: تحديد العتاد ←</button></div>
  </section>
  <section><h2>بيانات الأستاذ</h2><div class="row"><div><label>الأستاذ(ة)</label><input id="teacher"></div><div><label>المؤسسة</label><input id="school"></div></div></section>
 </div>
@@ -113,6 +58,6 @@ button.b:hover,.uc:hover{box-shadow:0 4px 14px #0002}button.b:disabled{opacity:.
    <button class="b s" id="mkPrompt">تجهيز الطلب</button><label>الطلب</label><textarea id="prm" readonly></textarea><label>جواب Claude</label><textarea id="ans"></textarea><button class="b" id="impJson" style="margin-top:8px">استيراد الجواب</button></details>
  </section>
 </div>
-</main><div id="viewer"><div class="vb"><h4 id="vt"></h4><div class="seg"><button data-k="memo">المذكرات</button><button data-k="clips">المقطع</button></div><button class="b" id="vPrint">🖨 طباعة / PDF</button><button class="b s" id="vOpen">نافذة</button><button class="b d" id="vClose">✕</button></div><iframe id="vf" title="معاينة"></iframe></div><div id="toast"></div>
-<script src="builtin.js"></script><script src="eng.js"></script><script src="gen.js"></script><script src="bank.js"></script><script src="pdf-main.js"></script><script src="pdf-worker.js"></script><script src="plan.js"></script><script src="app.js"></script>
+</main><footer style="text-align:center;color:var(--mu);font-size:13px;padding:0 0 28px">مولّد مذكرات التربية البدنية · الإصدار 2.1 · تُحفظ بياناتك في جهازك فقط</footer><div id="viewer"><div class="vb"><h4 id="vt"></h4><div class="seg"><button data-k="memo">المذكرات</button><button data-k="clips">المقطع</button></div><button class="b" id="vPrint">🖨 طباعة / PDF</button><button class="b s" id="vOpen">نافذة</button><button class="b d" id="vClose">✕</button></div><iframe id="vf" title="معاينة"></iframe></div><div id="toast"></div>
+<script src="js/data/builtin.js"></script><script src="js/eng.js"></script><script src="js/gen.js"></script><script src="js/bank.js"></script><script src="js/vendor/pdf-main.js"></script><script src="js/vendor/pdf-worker.js"></script><script src="js/plan.js"></script><script src="js/app.js"></script>
 </body></html>
